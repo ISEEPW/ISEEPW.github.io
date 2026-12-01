@@ -774,6 +774,220 @@ function setDetails(on) {
 $("infobtn").onclick = () => setDetails(!detailsOn);
 setDetails(detailsOn); updateLock(); renderTabs();
 loadTags().then(() => open(ROOT_ID, false));
+const API_URL = "https://script.google.com/macros/s/AKfycbw_CRR5f2g_QhZ9Tf_PpT6z3mJ_PDDvwelpsPXNpc3Nn5i3AA6bRGYocQgx0HgjJ6eR/exec";
+const MAX_UPLOAD_MB = 20;
+
+let sess = null;
+try { sess = JSON.parse(sessionStorage.getItem("mibombo_sess")); } catch (_) {}
+admin = !!sess && sess.role === "admin";
+try { admin ? sessionStorage.setItem("mibombo_admin", "1") : sessionStorage.removeItem("mibombo_admin"); } catch (_) {}
+
+document.head.insertAdjacentHTML("beforeend", `<style>.pbadge{background:var(--accent);color:#000;border-radius:9px;padding:0 6px;font-size:11px;margin-left:6px}</style>`);
+$("infobtn").insertAdjacentHTML("beforebegin", `<button class="mbtn" id="upbtn" style="display:none">Wyślij plik</button>`);
+document.body.insertAdjacentHTML("beforeend", `<input type="file" id="upf" multiple hidden>`);
+
+let usersL = [], pendL = [], mine = [];
+
+function saveSess() {
+  try { sess ? sessionStorage.setItem("mibombo_sess", JSON.stringify(sess)) : sessionStorage.removeItem("mibombo_sess"); } catch (_) {}
+}
+
+function dropSession() {
+  sess = null; saveSess(); admin = false;
+  try { sessionStorage.removeItem("mibombo_admin"); } catch (_) {}
+  applyTags(); updateLock(); refreshAll();
+}
+
+async function api(body) {
+  if (!API_URL || API_URL.indexOf("WKLEJ") === 0) throw new Error("Brak adresu serwera (API_URL).");
+  let j;
+  try {
+    const r = await fetch(API_URL, {
+      method: "POST",
+      headers: {"Content-Type": "text/plain;charset=utf-8"},
+      body: JSON.stringify({...body, token: sess && sess.token})
+    });
+    j = await r.json();
+  } catch (_) {
+    throw new Error("Nie udało się połączyć z serwerem.");
+  }
+  if (!j.ok) {
+    if (j.code === "auth") dropSession();
+    throw new Error(j.error || "Błąd serwera.");
+  }
+  return j;
+}
+
+async function logout() {
+  try { await api({a: "logout"}); } catch (_) {}
+  dropSession(); closeDlg();
+}
+
+function updateLock() {
+  const sv = o => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="${o}"/></svg>`;
+  $("lockbtn").innerHTML = sv(sess ? "M8 11V8a4 4 0 017.5-2" : "M8 11V8a4 4 0 018 0v3");
+  $("lockbtn").classList.toggle("on", !!sess);
+  $("lockbtn").title = sess ? (admin ? "Panel administratora" : "Moje konto") : "Logowanie";
+  const u = $("upbtn"); if (u) u.style.display = sess ? "" : "none";
+}
+
+function showLogin() {
+  dlg.innerHTML = `<div class="dbox"><h3>Logowanie</h3><form id="lf">
+    <label>Login<input id="lu" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+    <label>Hasło<input id="lp" type="password" autocomplete="current-password"></label>
+    <div class="err" id="lerr"></div>
+    <div class="dbtns"><button class="mbtn" type="button" data-close>Anuluj</button><button class="mbtn pri" type="submit" id="lgo">Zaloguj</button></div></form></div>`;
+  dlg.classList.add("show"); $("lu").focus();
+  $("lf").onsubmit = async e => {
+    e.preventDefault(); const b = $("lgo"), err = $("lerr"); err.textContent = ""; b.disabled = true; b.textContent = "Sprawdzanie…";
+    try {
+      const r = await api({a: "login", login: $("lu").value.trim(), password: $("lp").value});
+      sess = {token: r.token, role: r.role, login: r.login}; saveSess();
+      admin = r.role === "admin";
+      try { admin ? sessionStorage.setItem("mibombo_admin", "1") : sessionStorage.removeItem("mibombo_admin"); } catch (_) {}
+      applyTags(); updateLock(); refreshAll();
+      return admin ? showAdmin() : showUser();
+    } catch (ex) { err.textContent = ex.message; }
+    b.disabled = false; b.textContent = "Zaloguj"; $("lp").value = ""; $("lp").focus();
+  };
+}
+
+function paintUser() {
+  dlg.innerHTML = `<div class="dbox wide"><h3>Moje konto</h3>
+    <p class="dim" style="margin-top:0;white-space:normal">Zalogowano jako <b style="color:var(--text)">${esc(sess.login)}</b>. Wysłane pliki pojawią się na dysku po zatwierdzeniu przez administratora.</p>
+    <div class="dh">Moje pliki oczekujące (${mine.length})</div>
+    ${mine.map(f => `<div class="irow"><div class="iname" style="flex:1">${esc(f.name)}<small>${esc(f.toPath)} · ${esc(fmtSize(f.size))}</small></div></div>`).join("") || `<div class="dim">Brak.</div>`}
+    <div class="dbtns" style="margin-top:14px"><button class="mbtn" data-close>Zamknij</button><button class="mbtn" data-act="out">Wyloguj</button></div></div>`;
+  dlg.classList.add("show");
+}
+
+async function showUser() {
+  paintUser();
+  try { mine = (await api({a: "mine"})).files; if (sess && !admin && dlg.classList.contains("show")) paintUser(); } catch (_) {}
+}
+
+async function loadUsers() {
+  try { usersL = (await api({a: "listUsers"})).users; } catch (e) { if (admin) alert(e.message); return; }
+  if (admin && atab === "users" && dlg.querySelector(".big")) paintAdmin();
+}
+
+async function loadPend() {
+  try { pendL = (await api({a: "pending"})).files; } catch (e) { if (admin) alert(e.message); return; }
+  if (!admin || !dlg.querySelector(".big")) return;
+  if (atab === "pend") return paintAdmin();
+  const t = dlg.querySelector('[data-tab="pend"]');
+  if (t) t.innerHTML = "Oczekujące" + (pendL.length ? `<span class="pbadge">${pendL.length}</span>` : "");
+}
+
+function tabUsers() {
+  return `<p class="dim" style="margin-top:0;white-space:normal">Konta zakłada administrator. Hasła są zapisywane na serwerze wyłącznie jako skróty i nigdzie nie są wyświetlane.</p>
+    <form id="uf" autocomplete="off"><div class="arow"><input class="ain" id="nl" placeholder="Login (3–30 znaków)" autocomplete="off" autocapitalize="off" maxlength="30"><input class="ain" id="np" type="password" placeholder="Hasło (min. 8 znaków)" autocomplete="new-password"><button class="mbtn pri" type="submit">Utwórz konto</button></div></form>
+    <div class="err" id="uerr"></div>
+    ${usersL.map(u => `<div class="trow"><span class="tname">${esc(u.login)}</span><span class="dim">${esc(fmtDate(u.created))}</span><button class="mbtn" data-act="udel" data-id="${esc(u.login)}">Usuń</button></div>`).join("") || `<div class="dim">Brak kont użytkowników.</div>`}`;
+}
+
+function tabPend() {
+  return pendL.map(f => `<div class="irow"><div class="iname" style="flex:1">${esc(f.name)}<small>${esc(f.by)} → ${esc(f.toPath)} · ${esc(fmtSize(f.size))} · ${esc(fmtDate(f.at))}</small></div><a class="mbtn" href="${esc(f.url)}" target="_blank" rel="noopener">Podgląd</a><button class="mbtn pri" data-act="papp" data-id="${esc(f.id)}">Zatwierdź</button><button class="mbtn" data-act="prej" data-id="${esc(f.id)}">Odrzuć</button></div>`).join("") || `<div class="dim">Brak plików oczekujących na zatwierdzenie.</div>`;
+}
+
+function paintAdmin() {
+  const dirty = !!draft && serial(draft) !== serial(pub);
+  const tabs = [["tags", "Tagi"], ["items", "Otagowane elementy"], ["pub", "Publikacja"], ["pend", "Oczekujące" + (pendL.length ? `<span class="pbadge">${pendL.length}</span>` : "")], ["users", "Użytkownicy"]];
+  const body = atab === "tags" ? tabTags() : atab === "items" ? tabItems() : atab === "pend" ? tabPend() : atab === "users" ? tabUsers() : tabPub(dirty);
+  dlg.innerHTML = `<div class="dbox big"><div class="ahead"><h3>Panel administratora <span class="dim">· ${esc(sess ? sess.login : "")}</span></h3><button class="mbtn" data-close title="Zamknij" aria-label="Zamknij">✕</button></div>
+    <div class="tabs">${tabs.map(([k, n]) => `<button class="tab${k === atab ? " on" : ""}" data-tab="${k}">${n}</button>`).join("")}</div>
+    <div class="abody">${body}</div>
+    <div class="afoot"><span class="dim">${dirty ? "● Niewyeksportowane zmiany" : "Brak niewyeksportowanych zmian"}</span><span class="sp"></span><button class="mbtn" data-act="out">Wyloguj</button></div></div>`;
+  dlg.classList.add("show");
+  const fi = dlg.querySelector("[data-fil]"); if (fi) fi.value = afil[atab] || "";
+  applyFilter();
+}
+
+function showAdmin(tab) {
+  if (tab) atab = tab;
+  paintAdmin();
+  if (atab === "items") resolveNames(Object.keys(tags)).then(n => { if (n && admin && atab === "items" && dlg.classList.contains("show")) paintAdmin(); });
+  if (atab === "users") loadUsers();
+  loadPend();
+}
+
+function invalidate(fid) {
+  delete cache[fid]; allIndex = null;
+  Object.keys(descCache).forEach(k => delete descCache[k]);
+}
+
+async function delUser(l) {
+  if (!confirm("Usunąć konto „" + l + "”?")) return;
+  try { await api({a: "deleteUser", login: l}); await loadUsers(); } catch (e) { alert(e.message); }
+}
+
+async function decide(a, id) {
+  const f = pendL.find(x => x.id === id); if (!f) return;
+  if (a === "reject" && !confirm("Odrzucić i usunąć „" + f.name + "”?")) return;
+  try {
+    await api({a: a, id: id});
+    pendL = pendL.filter(x => x.id !== id);
+    if (a === "approve") { invalidate(f.to); if (f.to === cur) open(cur, false); }
+    paintAdmin();
+  } catch (e) { alert(e.message); }
+}
+
+dlg.onclick = e => {
+  if (e.target === dlg || e.target.closest("[data-close]")) return closeDlg();
+  if (!sess) return;
+  const b = e.target.closest("[data-act]");
+  if (b && b.dataset.act === "out") return logout();
+  if (!admin) return;
+  const tb = e.target.closest("[data-tab]"); if (tb) return showAdmin(tb.dataset.tab);
+  if (!b) return;
+  const act = b.dataset.act;
+  if (act === "udel") return delUser(b.dataset.id);
+  if (act === "papp") return decide("approve", b.dataset.id);
+  if (act === "prej") return decide("reject", b.dataset.id);
+  adminAct(act, b);
+};
+
+dlg.onsubmit = async e => {
+  if (e.target.id !== "uf" || !admin) return;
+  e.preventDefault();
+  const l = $("nl").value.trim(), p = $("np").value, err = $("uerr"); err.textContent = "";
+  try { await api({a: "createUser", login: l, password: p}); $("np").value = ""; await loadUsers(); }
+  catch (ex) { err.textContent = ex.message; }
+};
+
+const toB64 = f => new Promise((res, rej) => {
+  const r = new FileReader();
+  r.onload = () => res(String(r.result).split(",")[1] || "");
+  r.onerror = () => rej(new Error("błąd odczytu pliku"));
+  r.readAsDataURL(f);
+});
+
+$("upbtn").onclick = () => $("upf").click();
+$("upf").onchange = async e => {
+  const files = [...e.target.files]; e.target.value = "";
+  if (!files.length || !sess) return;
+  const folder = cur; let ok = 0, pend = 0; const errs = [];
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    $("status").textContent = `Wysyłanie ${i + 1} / ${files.length}: ${f.name}…`;
+    try {
+      if (f.size > MAX_UPLOAD_MB * 1048576) throw new Error("plik większy niż " + MAX_UPLOAD_MB + " MB");
+      const r = await api({a: "upload", folderId: folder, name: f.name, mime: f.type, data: await toB64(f)});
+      r.status === "published" ? ok++ : pend++;
+    } catch (ex) { errs.push(f.name + ": " + ex.message); }
+  }
+  if (ok) invalidate(folder);
+  open(cur, false);
+  const msg = [];
+  if (ok) msg.push("Dodano plików: " + ok + ".");
+  if (pend) msg.push("Wysłano do zatwierdzenia: " + pend + ".");
+  if (errs.length) msg.push("Błędy:\n" + errs.join("\n"));
+  if (msg.length) alert(msg.join("\n"));
+};
+
+$("lockbtn").onclick = () => !sess ? showLogin() : admin ? showAdmin() : showUser();
+updateLock();
+
 </script>
 </body>
 </html>
