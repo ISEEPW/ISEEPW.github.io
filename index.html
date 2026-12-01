@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="shortcut icon" href="./logo.png">
 <title>Mibombo</title>
 <style>
@@ -55,7 +55,6 @@ body{background:var(--bg);color:var(--text);font:14px/1.3 "Segoe UI Variable","S
 .empty{padding:40px;text-align:center;color:var(--dim)}
 .menu{position:fixed;background:#2c2c2c;border:1px solid #454545;border-radius:8px;padding:4px;box-shadow:0 8px 24px #0008;z-index:9;display:none;min-width:170px}
 .menu div{padding:7px 12px;border-radius:4px;cursor:pointer}.menu div:hover{background:var(--hover)}
-.cfg{max-width:520px;margin:60px auto;padding:20px;background:var(--panel);border-radius:8px}
 svg{flex-shrink:0}
 .dl{width:32px;height:32px;border:0;border-radius:4px;background:none;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .dl:hover{background:#4a4a4a}.dl:focus-visible,.btn:focus-visible,.mbtn:focus-visible{outline:2px solid var(--accent)}
@@ -88,9 +87,8 @@ svg{flex-shrink:0}
 .dbox label input:focus{outline:0;border-bottom-color:var(--accent)}
 .err{color:#ff8a80;min-height:18px;font-size:13px;margin-bottom:8px}
 .dbtns{display:flex;gap:8px;justify-content:flex-end}
-.tlist{max-height:240px;overflow:auto}
-.trow{display:flex;align-items:center;gap:8px;padding:4px 0}.trow .tname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.trow{flex-wrap:wrap}.trow .mbtn{padding:4px 10px;font-size:12px}
+.trow{display:flex;align-items:center;gap:8px;padding:4px 0;flex-wrap:wrap}.trow .tname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trow .mbtn{padding:4px 10px;font-size:12px}
 #infobtn{display:inline-flex;align-items:center;justify-content:center}.btn.on{background:var(--sel)}
 .side{display:none;width:300px;flex-shrink:0;background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);overflow:auto;padding:16px}
 .side.show{display:block}
@@ -118,24 +116,72 @@ svg{flex-shrink:0}
 .mbtn.pri{background:var(--accent);color:#000}.mbtn.pri:hover:not(:disabled){background:#7fd7ff}
 .mframe{flex:1;border:0;width:100%;background:#fff}
 .mload{position:absolute;left:0;right:0;top:50px;bottom:0;display:flex;align-items:center;justify-content:center;color:var(--dim);pointer-events:none}
+.pbadge{background:var(--accent);color:#000;border-radius:9px;padding:0 6px;font-size:11px;margin-left:6px}
 body{touch-action:manipulation}
+
+body{font-size:13px}
+html,body{height:100dvh}
+.title{padding:6px 10px;gap:6px}
+.wtab{height:28px;min-width:80px;font-size:12px}
+.bar{padding:6px 10px;gap:6px}
+.btn{width:28px;height:28px;font-size:14px}
+.crumbs,.search{height:28px;font-size:12px}
+.search{width:200px}
+.nav{width:230px}
+.node{height:28px}
+.head{height:30px;font-size:12px}
+.row{height:32px}
+.name svg{width:18px;height:18px}
+.dl{width:28px;height:28px}
+.mbtn{padding:5px 10px;font-size:12px}
+.status{height:24px;font-size:11px}
+.side{width:270px;padding:12px}
+
 @media(max-width:760px){
-.menubtn{display:block}
-.nav{position:fixed;left:0;top:0;bottom:0;z-index:20;width:82%;max-width:320px;background:var(--panel);transform:translateX(-100%);transition:transform .18s;padding-top:12px;box-shadow:0 0 30px #000a}
-.nav.show{transform:none}
-.title span{display:none}
-.head,.row{grid-template-columns:24px 1fr 70px 40px}
-.head>:nth-child(3),.head>:nth-child(4),.row>:nth-child(3),.row>:nth-child(4){display:none}
-.row .chk{opacity:1}
-.search{width:110px}
-#infobtn,.side.show{display:none}
-.irow{flex-wrap:wrap}.iname{flex:1 0 100%}
-.mbtn.hide-m{display:none}
+  body{padding-bottom:env(safe-area-inset-bottom)}
+  .menubtn{display:block}
+  .title span{display:none}
+  .title{padding:5px 8px}
+  .tabbar{padding:3px 8px 0}
+  .wtab{height:26px;min-width:70px;max-width:140px}
+  .bar{flex-wrap:wrap;padding:6px 8px;gap:6px}
+  .search{flex:1;min-width:0;width:auto}
+  .crumbs{order:10;flex:1 1 100%}
+  #upbtn{padding:5px 8px}
+  #infobtn,.side.show{display:none}
+  .head,.row{grid-template-columns:22px 1fr 58px 32px;padding:0 8px;gap:6px}
+  .head>:nth-child(3),.head>:nth-child(4),.row>:nth-child(3),.row>:nth-child(4){display:none}
+  .row{height:38px}
+  .row .chk{opacity:1}
+  .list{padding:2px 4px}
+  .tg{display:none}
+  .bulk,.tbar{flex-wrap:wrap;padding:6px 8px;gap:6px}
+  .bulk .cnt,.tbar .cnt{flex:1 1 100%}
+  .nav{position:fixed;left:0;top:0;bottom:0;z-index:20;width:80%;max-width:300px;background:var(--panel);transform:translateX(-100%);transition:transform .18s;padding-top:12px;box-shadow:0 0 30px #000a}
+  .nav.show{transform:none}
+  .node{height:34px}
+  .irow{flex-wrap:wrap}.iname{flex:1 0 100%}
+  .mbtn.hide-m{display:none}
+  .dlg{padding:0;align-items:flex-end}
+  .dbox{max-width:100%;border-radius:12px 12px 0 0;padding:16px;max-height:92dvh}
+  .dbox.wide{max-width:100%}
+  .dbox.big{height:92dvh;max-width:100%;border-radius:12px 12px 0 0}
+  .ahead{padding:10px 14px}
+  .tabs{padding:6px 10px 0}
+  .tab{padding:7px 10px}
+  .abody{padding:12px 14px}
+  .afoot{padding:10px 14px}
+  .arow{flex-wrap:wrap}
+  .arow .ain{flex:1 1 100%}
+  .trow .tname{flex:1 1 100%}
+  .stats{gap:8px}.stat{padding:6px 10px}
+  .mhead{padding:6px 8px}
+  .menu{min-width:150px}
 }
 </style>
 </head>
 <body>
-<div class="title"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#f7c948" d="M2 6a2 2 0 012-2h5l2 2h9a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2z"/></svg><b id="ttl">Mibombo</b><span style="color:var(--dim)">Hosting plików Informatyki Stosowanej</span><button class="btn" id="lockbtn" title="Logowanie administratora" aria-label="Logowanie administratora"></button></div>
+<div class="title"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#f7c948" d="M2 6a2 2 0 012-2h5l2 2h9a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2z"/></svg><b id="ttl">Mibombo</b><span style="color:var(--dim)">Hosting plików Informatyki Stosowanej</span><button class="btn" id="lockbtn" title="Logowanie" aria-label="Logowanie"></button></div>
 <div class="tabbar" id="tabbar"></div>
 <div class="bar">
   <button class="btn menubtn" id="menubtn" title="Przedmioty">☰</button>
@@ -143,6 +189,7 @@ body{touch-action:manipulation}
   <button class="btn" id="up" title="W górę" disabled>↑</button>
   <div class="crumbs" id="crumbs"></div>
   <input class="search" id="q" placeholder="Szukaj na dysku lub #tag">
+  <button class="mbtn" id="upbtn" style="display:none">Wyślij plik</button>
   <button class="btn" id="infobtn" title="Szczegóły" aria-label="Szczegóły" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16M17.5 8.5h1M17.5 12h1M17.5 15.5h1"/></svg></button>
 </div>
 <div class="main">
@@ -160,12 +207,14 @@ body{touch-action:manipulation}
 <div class="dlg" id="dlg"></div>
 <div class="modal" id="modal"><div class="mhead"><button class="mbtn" id="mclose" title="Zamknij">✕</button><span class="mname" id="mname"></span><button class="mbtn" id="mdl">Pobierz</button><a class="mbtn hide-m" id="mopen" target="_blank" rel="noopener">Otwórz w Dysku</a></div><div class="mload" id="mload">Ładowanie podglądu…</div><iframe class="mframe" id="frame" title="Podgląd pliku" allow="fullscreen"></iframe></div>
 <div class="menu" id="menu"><div data-a="open">Otwórz</div><div data-a="newtab">Otwórz w nowej karcie</div><div data-a="dl">Pobierz</div></div>
+<input type="file" id="upf" multiple hidden>
 
 <script>
 const API_KEY = "AIzaSyAB_Zyna2UBogetLKkrsFqhDCTRSGkzMcA";
 const ROOT_ID = "1RYuCLU0umV6jL27eEiKWzI_7GJgTrTqW";
 const ROOT_NAME = "Mibombo";
-const AUTH = {salt: "a428995db7532b25e1825a906bb1a598", iter: 600000, hash: "972701861fcaff7988cd953c009c3400569db4bf0ac9b708c986b7d0468b7d3a"};
+const API_URL = "https://script.google.com/macros/s/AKfycbw_CRR5f2g_QhZ9Tf_PpT6z3mJ_PDDvwelpsPXNpc3Nn5i3AA6bRGYocQgx0HgjJ6eR/exec";
+const MAX_UPLOAD_MB = 20;
 
 const $ = id => document.getElementById(id);
 const cache = {}, tree = {};
@@ -176,8 +225,11 @@ const byId = {};
 const LS = {get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (_) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }};
 let pub = {catalog: [], items: {}}, draft = LS.get("mibombo_tags_draft", null), tags = {}, catalog = [];
 let activeTag = null, tagResults = [];
-let admin = false; try { admin = sessionStorage.getItem("mibombo_admin") === "1"; } catch (_) {}
+let sess = null;
+try { sess = JSON.parse(sessionStorage.getItem("mibombo_sess")); } catch (_) {}
+let admin = !!sess && sess.role === "admin";
 let detailsOn = LS.get("mibombo_details", false);
+let usersL = [], pendL = [], mine = [];
 tree[ROOT_ID] = {name: ROOT_NAME, parent: null, open: true};
 byId[ROOT_ID] = {id: ROOT_ID, name: ROOT_NAME, folder: true, mimeType: "application/vnd.google-apps.folder"};
 const wins = [{cur: ROOT_ID, hist}];
@@ -204,16 +256,16 @@ async function fetchFolder(id) {
   return cache[id] = items;
 }
 
+const ext = n => (n.includes(".") ? n.split(".").pop().toLowerCase() : "");
 const ico = (f) => {
   if (f.folder) return `<svg width="22" height="22" viewBox="0 0 24 24"><path fill="#e3b341" d="M2 6a2 2 0 012-2h5l2 2h9a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2z"/><path fill="#f7c948" d="M2 9h20v9a2 2 0 01-2 2H4a2 2 0 01-2-2z"/></svg>`;
   const e = ext(f.name), c = {pdf:"#e5534b",doc:"#4a90e2",docx:"#4a90e2",xls:"#3fb950",xlsx:"#3fb950",ppt:"#e8833a",pptx:"#e8833a",zip:"#c9a227",rar:"#c9a227","7z":"#c9a227",png:"#a371f7",jpg:"#a371f7",jpeg:"#a371f7",py:"#58a6ff",c:"#58a6ff",cpp:"#58a6ff",java:"#58a6ff",txt:"#9aa0a6"}[e] || "#9aa0a6";
   return `<svg width="22" height="22" viewBox="0 0 24 24"><path fill="${c}" d="M6 2h8l6 6v12a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2z" opacity=".9"/><path fill="#fff" opacity=".35" d="M14 2l6 6h-4a2 2 0 01-2-2z"/></svg>`;
 };
-const ext = n => (n.includes(".") ? n.split(".").pop().toLowerCase() : "");
 const typeOf = f => f.folder ? "Folder plików" : (ext(f.name) ? ext(f.name).toUpperCase() + " plik" : "Plik");
 const fmtSize = n => { n = +n; if (!n) return ""; const u = ["B","KB","MB","GB"]; let i = Math.min(3, Math.floor(Math.log(n)/Math.log(1024))); return (n/1024**i).toFixed(i?1:0) + " " + u[i]; };
 const fmtDate = s => s ? new Date(s).toLocaleString("pl-PL", {year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}) : "";
-const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 function sorted(items) {
   return [...items].sort((a, b) => {
@@ -607,43 +659,8 @@ async function fillFolderTags(f, force) {
   box.innerHTML = head + (arr.length ? `<div class="tags">${arr.map(x => `<button class="tagbtn${on(x) ? " on" : ""}" data-ftag="${esc(x.name)}" data-fid="${f.id}">${esc(x.name)}<i>${x.n}</i></button>`).join("")}</div>` : `<div class="dim">Brak otagowanych elementów w tym folderze.</div>`);
 }
 
-const hexOf = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
-async function verify(login, pw) {
-  if (!(window.crypto && crypto.subtle)) throw new Error("Logowanie wymaga bezpiecznego połączenia (HTTPS).");
-  const salt = new Uint8Array(AUTH.salt.match(/../g).map(x => parseInt(x, 16)));
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(login + ":" + pw), "PBKDF2", false, ["deriveBits"]);
-  const h = hexOf(await crypto.subtle.deriveBits({name: "PBKDF2", salt, iterations: AUTH.iter, hash: "SHA-256"}, key, 256));
-  let d = h.length ^ AUTH.hash.length; for (let i = 0; i < AUTH.hash.length; i++) d |= h.charCodeAt(i) ^ AUTH.hash.charCodeAt(i);
-  return d === 0;
-}
 const dlg = $("dlg"); let fails = 0, atab = "tags"; const afil = {};
 const closeDlg = () => { dlg.classList.remove("show"); dlg.innerHTML = ""; };
-function updateLock() {
-  const sv = o => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="${o}"/></svg>`;
-  $("lockbtn").innerHTML = sv(admin ? "M8 11V8a4 4 0 017.5-2" : "M8 11V8a4 4 0 018 0v3");
-  $("lockbtn").classList.toggle("on", admin);
-  $("lockbtn").title = admin ? "Panel administratora" : "Logowanie administratora";
-}
-function showLogin() {
-  dlg.innerHTML = `<div class="dbox"><h3>Logowanie administratora</h3><form id="lf">
-    <label>Login<input id="lu" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
-    <label>Hasło<input id="lp" type="password" autocomplete="current-password"></label>
-    <div class="err" id="lerr"></div>
-    <div class="dbtns"><button class="mbtn" type="button" data-close>Anuluj</button><button class="mbtn pri" type="submit" id="lgo">Zaloguj</button></div></form></div>`;
-  dlg.classList.add("show"); $("lu").focus();
-  $("lf").onsubmit = async e => {
-    e.preventDefault(); const b = $("lgo"), err = $("lerr"); err.textContent = ""; b.disabled = true; b.textContent = "Sprawdzanie…";
-    try {
-      if (await verify($("lu").value.trim(), $("lp").value)) {
-        fails = 0; admin = true; try { sessionStorage.setItem("mibombo_admin", "1"); } catch (_) {}
-        applyTags(); updateLock(); refreshAll(); return showAdmin();
-      }
-      fails++; await new Promise(r => setTimeout(r, Math.min(fails, 5) * 1000));
-      err.textContent = "Nieprawidłowy login lub hasło.";
-    } catch (ex) { err.textContent = ex.message; }
-    b.disabled = false; b.textContent = "Zaloguj"; $("lp").value = ""; $("lp").focus();
-  };
-}
 
 const nameCache = {};
 const nameOf = id => (byId[id] && byId[id].name) || nameCache[id] || null;
@@ -673,24 +690,38 @@ function tabItems() {
 function tabPub(dirty) {
   const A = pairs(pub), B = pairs(draft || pub); let add = 0, rem = 0; B.forEach(x => { if (!A.has(x)) add++; }); A.forEach(x => { if (!B.has(x)) rem++; });
   return `<div class="stats"><div class="stat"><b>${A.size}</b><span>przypisań w opublikowanym tags.json</span></div><div class="stat"><b>${B.size}</b><span>przypisań w Twojej wersji</span></div>${dirty ? `<div class="stat"><b>+${add} / −${rem}</b><span>różnica</span></div>` : ""}</div>
-    <p class="dim" style="margin:0">${dirty ? "Masz zmiany, których nie ma jeszcze w repozytorium." : "Twoja wersja jest taka sama jak opublikowana."} Jak je opublikować, aby tagi zobaczyli wszyscy:</p>
+    <p class="dim" style="margin:0;white-space:normal">${dirty ? "Masz zmiany, których nie ma jeszcze w repozytorium." : "Twoja wersja jest taka sama jak opublikowana."} Jak je opublikować, aby tagi zobaczyli wszyscy:</p>
     <ol class="steps"><li>Kliknij „Eksportuj tags.json”.</li><li>Wgraj plik do repozytorium na GitHubie obok <b>index.html</b> (zastąp stary).</li><li>Po wdrożeniu strony (zwykle ok. minuty) kliknij „Odrzuć zmiany”, aby wrócić do opublikowanej wersji.</li></ol>
     <div class="dbtns" style="justify-content:flex-start;flex-wrap:wrap"><button class="mbtn pri" data-act="exp">Eksportuj tags.json</button><button class="mbtn" data-act="imp">Importuj tags.json…</button><button class="mbtn" data-act="disc" ${dirty ? "" : "disabled"}>Odrzuć zmiany</button></div><input type="file" id="impf" accept=".json,application/json" hidden>`;
+}
+function tabUsers() {
+  return `<p class="dim" style="margin-top:0;white-space:normal">Konta zakłada administrator. Hasła są zapisywane na serwerze wyłącznie jako skróty i nigdzie nie są wyświetlane.</p>
+    <form id="uf" autocomplete="off"><div class="arow"><input class="ain" id="nl" placeholder="Login (3–30 znaków)" autocomplete="off" autocapitalize="off" maxlength="30"><input class="ain" id="np" type="password" placeholder="Hasło (min. 8 znaków)" autocomplete="new-password"><button class="mbtn pri" type="submit">Utwórz konto</button></div></form>
+    <div class="err" id="uerr"></div>
+    ${usersL.map(u => `<div class="trow"><span class="tname">${esc(u.login)}</span><span class="dim">${esc(fmtDate(u.created))}</span><button class="mbtn" data-act="udel" data-id="${esc(u.login)}">Usuń</button></div>`).join("") || `<div class="dim">Brak kont użytkowników.</div>`}`;
+}
+function tabPend() {
+  return pendL.map(f => `<div class="irow"><div class="iname" style="flex:1">${esc(f.name)}<small>${esc(f.by)} → ${esc(f.toPath)} · ${esc(fmtSize(f.size))} · ${esc(fmtDate(f.at))}</small></div><a class="mbtn" href="${esc(f.url)}" target="_blank" rel="noopener">Podgląd</a><button class="mbtn pri" data-act="papp" data-id="${esc(f.id)}">Zatwierdź</button><button class="mbtn" data-act="prej" data-id="${esc(f.id)}">Odrzuć</button></div>`).join("") || `<div class="dim">Brak plików oczekujących na zatwierdzenie.</div>`;
 }
 function applyFilter() { const q = (afil[atab] || "").toLowerCase(); dlg.querySelectorAll("[data-s]").forEach(r => r.style.display = r.dataset.s.includes(q) ? "" : "none"); }
 function paintAdmin() {
   const dirty = !!draft && serial(draft) !== serial(pub);
-  dlg.innerHTML = `<div class="dbox big"><div class="ahead"><h3>Panel administratora <span class="dim">· root</span></h3><button class="mbtn" data-close title="Zamknij" aria-label="Zamknij">✕</button></div>
-    <div class="tabs">${[["tags", "Tagi"], ["items", "Otagowane elementy"], ["pub", "Publikacja"]].map(([k, n]) => `<button class="tab${k === atab ? " on" : ""}" data-tab="${k}">${n}</button>`).join("")}</div>
-    <div class="abody">${atab === "tags" ? tabTags() : atab === "items" ? tabItems() : tabPub(dirty)}</div>
+  const tabs = [["tags", "Tagi"], ["items", "Otagowane elementy"], ["pub", "Publikacja"], ["pend", "Oczekujące" + (pendL.length ? `<span class="pbadge">${pendL.length}</span>` : "")], ["users", "Użytkownicy"]];
+  const body = atab === "tags" ? tabTags() : atab === "items" ? tabItems() : atab === "pend" ? tabPend() : atab === "users" ? tabUsers() : tabPub(dirty);
+  dlg.innerHTML = `<div class="dbox big"><div class="ahead"><h3>Panel administratora <span class="dim">· ${esc(sess ? sess.login : "")}</span></h3><button class="mbtn" data-close title="Zamknij" aria-label="Zamknij">✕</button></div>
+    <div class="tabs">${tabs.map(([k, n]) => `<button class="tab${k === atab ? " on" : ""}" data-tab="${k}">${n}</button>`).join("")}</div>
+    <div class="abody">${body}</div>
     <div class="afoot"><span class="dim">${dirty ? "● Niewyeksportowane zmiany" : "Brak niewyeksportowanych zmian"}</span><span class="sp"></span><button class="mbtn" data-act="out">Wyloguj</button></div></div>`;
   dlg.classList.add("show");
   const fi = dlg.querySelector("[data-fil]"); if (fi) fi.value = afil[atab] || "";
   applyFilter();
 }
 function showAdmin(tab) {
-  if (tab) atab = tab; paintAdmin();
+  if (tab) atab = tab;
+  paintAdmin();
   if (atab === "items") resolveNames(Object.keys(tags)).then(n => { if (n && admin && atab === "items" && dlg.classList.contains("show")) paintAdmin(); });
+  if (atab === "users") loadUsers();
+  loadPend();
 }
 function adminAct(act, b) {
   const t = b && b.dataset.t, id = b && b.dataset.id, done = () => { refreshAll(); paintAdmin(); };
@@ -708,14 +739,7 @@ function adminAct(act, b) {
   }
   else if (act === "imp") $("impf").click();
   else if (act === "disc") { if (confirm("Odrzucić wszystkie lokalne zmiany tagów?")) { draft = null; LS.set("mibombo_tags_draft", null); applyTags(); done(); } }
-  else if (act === "out") { admin = false; try { sessionStorage.removeItem("mibombo_admin"); } catch (_) {} applyTags(); updateLock(); refreshAll(); closeDlg(); }
 }
-dlg.onclick = e => {
-  if (e.target === dlg || e.target.closest("[data-close]")) return closeDlg();
-  if (!admin) return;
-  const tb = e.target.closest("[data-tab]"); if (tb) return showAdmin(tb.dataset.tab);
-  const b = e.target.closest("[data-act]"); if (b) adminAct(b.dataset.act, b);
-};
 dlg.oninput = e => { if (e.target.dataset && e.target.dataset.fil !== undefined) { afil[atab] = e.target.value; applyFilter(); } };
 dlg.onkeydown = e => { if (admin && e.target.id === "ntag" && e.key === "Enter") { e.preventDefault(); adminAct("new"); } };
 dlg.onchange = async e => {
@@ -726,7 +750,6 @@ dlg.onchange = async e => {
     draft = nd; saveDraft(); applyTags(); refreshAll(); paintAdmin();
   } catch (_) { alert("Nieprawidłowy plik tags.json."); }
 };
-$("lockbtn").onclick = () => admin ? showAdmin() : showLogin();
 
 function updDetails() {
   const side = $("side"); if (!side.classList.contains("show")) return;
@@ -772,34 +795,18 @@ function setDetails(on) {
   updDetails();
 }
 $("infobtn").onclick = () => setDetails(!detailsOn);
-setDetails(detailsOn); updateLock(); renderTabs();
-loadTags().then(() => open(ROOT_ID, false));
-const API_URL = "https://script.google.com/macros/s/AKfycbw_CRR5f2g_QhZ9Tf_PpT6z3mJ_PDDvwelpsPXNpc3Nn5i3AA6bRGYocQgx0HgjJ6eR/exec";
-const MAX_UPLOAD_MB = 20;
-
-let sess = null;
-try { sess = JSON.parse(sessionStorage.getItem("mibombo_sess")); } catch (_) {}
-admin = !!sess && sess.role === "admin";
-try { admin ? sessionStorage.setItem("mibombo_admin", "1") : sessionStorage.removeItem("mibombo_admin"); } catch (_) {}
-
-document.head.insertAdjacentHTML("beforeend", `<style>.pbadge{background:var(--accent);color:#000;border-radius:9px;padding:0 6px;font-size:11px;margin-left:6px}</style>`);
-$("infobtn").insertAdjacentHTML("beforebegin", `<button class="mbtn" id="upbtn" style="display:none">Wyślij plik</button>`);
-document.body.insertAdjacentHTML("beforeend", `<input type="file" id="upf" multiple hidden>`);
-
-let usersL = [], pendL = [], mine = [];
 
 function saveSess() {
-  try { sess ? sessionStorage.setItem("mibombo_sess", JSON.stringify(sess)) : sessionStorage.removeItem("mibombo_sess"); } catch (_) {}
+  try {
+    if (sess) { sessionStorage.setItem("mibombo_sess", JSON.stringify(sess)); sessionStorage.setItem("mibombo_admin", admin ? "1" : "0"); }
+    else { sessionStorage.removeItem("mibombo_sess"); sessionStorage.removeItem("mibombo_admin"); }
+  } catch (_) {}
 }
-
 function dropSession() {
-  sess = null; saveSess(); admin = false;
-  try { sessionStorage.removeItem("mibombo_admin"); } catch (_) {}
+  sess = null; admin = false; saveSess();
   applyTags(); updateLock(); refreshAll();
 }
-
 async function api(body) {
-  if (!API_URL || API_URL.indexOf("WKLEJ") === 0) throw new Error("Brak adresu serwera (API_URL).");
   let j;
   try {
     const r = await fetch(API_URL, {
@@ -817,20 +824,17 @@ async function api(body) {
   }
   return j;
 }
-
 async function logout() {
   try { await api({a: "logout"}); } catch (_) {}
   dropSession(); closeDlg();
 }
-
 function updateLock() {
   const sv = o => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="${o}"/></svg>`;
   $("lockbtn").innerHTML = sv(sess ? "M8 11V8a4 4 0 017.5-2" : "M8 11V8a4 4 0 018 0v3");
   $("lockbtn").classList.toggle("on", !!sess);
   $("lockbtn").title = sess ? (admin ? "Panel administratora" : "Moje konto") : "Logowanie";
-  const u = $("upbtn"); if (u) u.style.display = sess ? "" : "none";
+  $("upbtn").style.display = sess ? "" : "none";
 }
-
 function showLogin() {
   dlg.innerHTML = `<div class="dbox"><h3>Logowanie</h3><form id="lf">
     <label>Login<input id="lu" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
@@ -842,16 +846,14 @@ function showLogin() {
     e.preventDefault(); const b = $("lgo"), err = $("lerr"); err.textContent = ""; b.disabled = true; b.textContent = "Sprawdzanie…";
     try {
       const r = await api({a: "login", login: $("lu").value.trim(), password: $("lp").value});
-      sess = {token: r.token, role: r.role, login: r.login}; saveSess();
-      admin = r.role === "admin";
-      try { admin ? sessionStorage.setItem("mibombo_admin", "1") : sessionStorage.removeItem("mibombo_admin"); } catch (_) {}
+      sess = {token: r.token, role: r.role, login: r.login};
+      admin = r.role === "admin"; saveSess();
       applyTags(); updateLock(); refreshAll();
       return admin ? showAdmin() : showUser();
     } catch (ex) { err.textContent = ex.message; }
     b.disabled = false; b.textContent = "Zaloguj"; $("lp").value = ""; $("lp").focus();
   };
 }
-
 function paintUser() {
   dlg.innerHTML = `<div class="dbox wide"><h3>Moje konto</h3>
     <p class="dim" style="margin-top:0;white-space:normal">Zalogowano jako <b style="color:var(--text)">${esc(sess.login)}</b>. Wysłane pliki pojawią się na dysku po zatwierdzeniu przez administratora.</p>
@@ -860,17 +862,14 @@ function paintUser() {
     <div class="dbtns" style="margin-top:14px"><button class="mbtn" data-close>Zamknij</button><button class="mbtn" data-act="out">Wyloguj</button></div></div>`;
   dlg.classList.add("show");
 }
-
 async function showUser() {
   paintUser();
   try { mine = (await api({a: "mine"})).files; if (sess && !admin && dlg.classList.contains("show")) paintUser(); } catch (_) {}
 }
-
 async function loadUsers() {
   try { usersL = (await api({a: "listUsers"})).users; } catch (e) { if (admin) alert(e.message); return; }
   if (admin && atab === "users" && dlg.querySelector(".big")) paintAdmin();
 }
-
 async function loadPend() {
   try { pendL = (await api({a: "pending"})).files; } catch (e) { if (admin) alert(e.message); return; }
   if (!admin || !dlg.querySelector(".big")) return;
@@ -878,49 +877,14 @@ async function loadPend() {
   const t = dlg.querySelector('[data-tab="pend"]');
   if (t) t.innerHTML = "Oczekujące" + (pendL.length ? `<span class="pbadge">${pendL.length}</span>` : "");
 }
-
-function tabUsers() {
-  return `<p class="dim" style="margin-top:0;white-space:normal">Konta zakłada administrator. Hasła są zapisywane na serwerze wyłącznie jako skróty i nigdzie nie są wyświetlane.</p>
-    <form id="uf" autocomplete="off"><div class="arow"><input class="ain" id="nl" placeholder="Login (3–30 znaków)" autocomplete="off" autocapitalize="off" maxlength="30"><input class="ain" id="np" type="password" placeholder="Hasło (min. 8 znaków)" autocomplete="new-password"><button class="mbtn pri" type="submit">Utwórz konto</button></div></form>
-    <div class="err" id="uerr"></div>
-    ${usersL.map(u => `<div class="trow"><span class="tname">${esc(u.login)}</span><span class="dim">${esc(fmtDate(u.created))}</span><button class="mbtn" data-act="udel" data-id="${esc(u.login)}">Usuń</button></div>`).join("") || `<div class="dim">Brak kont użytkowników.</div>`}`;
-}
-
-function tabPend() {
-  return pendL.map(f => `<div class="irow"><div class="iname" style="flex:1">${esc(f.name)}<small>${esc(f.by)} → ${esc(f.toPath)} · ${esc(fmtSize(f.size))} · ${esc(fmtDate(f.at))}</small></div><a class="mbtn" href="${esc(f.url)}" target="_blank" rel="noopener">Podgląd</a><button class="mbtn pri" data-act="papp" data-id="${esc(f.id)}">Zatwierdź</button><button class="mbtn" data-act="prej" data-id="${esc(f.id)}">Odrzuć</button></div>`).join("") || `<div class="dim">Brak plików oczekujących na zatwierdzenie.</div>`;
-}
-
-function paintAdmin() {
-  const dirty = !!draft && serial(draft) !== serial(pub);
-  const tabs = [["tags", "Tagi"], ["items", "Otagowane elementy"], ["pub", "Publikacja"], ["pend", "Oczekujące" + (pendL.length ? `<span class="pbadge">${pendL.length}</span>` : "")], ["users", "Użytkownicy"]];
-  const body = atab === "tags" ? tabTags() : atab === "items" ? tabItems() : atab === "pend" ? tabPend() : atab === "users" ? tabUsers() : tabPub(dirty);
-  dlg.innerHTML = `<div class="dbox big"><div class="ahead"><h3>Panel administratora <span class="dim">· ${esc(sess ? sess.login : "")}</span></h3><button class="mbtn" data-close title="Zamknij" aria-label="Zamknij">✕</button></div>
-    <div class="tabs">${tabs.map(([k, n]) => `<button class="tab${k === atab ? " on" : ""}" data-tab="${k}">${n}</button>`).join("")}</div>
-    <div class="abody">${body}</div>
-    <div class="afoot"><span class="dim">${dirty ? "● Niewyeksportowane zmiany" : "Brak niewyeksportowanych zmian"}</span><span class="sp"></span><button class="mbtn" data-act="out">Wyloguj</button></div></div>`;
-  dlg.classList.add("show");
-  const fi = dlg.querySelector("[data-fil]"); if (fi) fi.value = afil[atab] || "";
-  applyFilter();
-}
-
-function showAdmin(tab) {
-  if (tab) atab = tab;
-  paintAdmin();
-  if (atab === "items") resolveNames(Object.keys(tags)).then(n => { if (n && admin && atab === "items" && dlg.classList.contains("show")) paintAdmin(); });
-  if (atab === "users") loadUsers();
-  loadPend();
-}
-
 function invalidate(fid) {
   delete cache[fid]; allIndex = null;
   Object.keys(descCache).forEach(k => delete descCache[k]);
 }
-
 async function delUser(l) {
   if (!confirm("Usunąć konto „" + l + "”?")) return;
   try { await api({a: "deleteUser", login: l}); await loadUsers(); } catch (e) { alert(e.message); }
 }
-
 async function decide(a, id) {
   const f = pendL.find(x => x.id === id); if (!f) return;
   if (a === "reject" && !confirm("Odrzucić i usunąć „" + f.name + "”?")) return;
@@ -946,7 +910,6 @@ dlg.onclick = e => {
   if (act === "prej") return decide("reject", b.dataset.id);
   adminAct(act, b);
 };
-
 dlg.onsubmit = async e => {
   if (e.target.id !== "uf" || !admin) return;
   e.preventDefault();
@@ -961,7 +924,6 @@ const toB64 = f => new Promise((res, rej) => {
   r.onerror = () => rej(new Error("błąd odczytu pliku"));
   r.readAsDataURL(f);
 });
-
 $("upbtn").onclick = () => $("upf").click();
 $("upf").onchange = async e => {
   const files = [...e.target.files]; e.target.value = "";
@@ -984,10 +946,12 @@ $("upf").onchange = async e => {
   if (errs.length) msg.push("Błędy:\n" + errs.join("\n"));
   if (msg.length) alert(msg.join("\n"));
 };
-
 $("lockbtn").onclick = () => !sess ? showLogin() : admin ? showAdmin() : showUser();
-updateLock();
 
+updateLock();
+setDetails(detailsOn);
+renderTabs();
+loadTags().then(() => open(ROOT_ID, false));
 </script>
 </body>
 </html>
