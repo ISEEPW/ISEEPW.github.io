@@ -524,7 +524,7 @@ function act(r, a) {
   $("menu").style.display = "none";
   const id = r.dataset.id;
   if (a === "dl") return dl(id);
-  if (a === "newtab") { const f = r.dataset.f === "1"; window.open(location.href.split("#")[0] + "#" + (f ? "d-" : "p-") + id, "_blank", "noopener"); return; }
+  if (a === "newtab") { const f = r.dataset.f === "1", l = document.createElement("a"); l.href = location.href.split("#")[0] + "#" + (f ? "d-" : "p-") + id; l.target = "_blank"; l.rel = "noopener"; document.body.appendChild(l); l.click(); l.remove(); return; }
   if (a === "apptab") { if (r.dataset.f === "1") { tree[id].open = true; newTab(id); } return; }
   if (r.dataset.f === "1") { tree[id].open = true; return open(id); }
   preview(id, r.querySelector(".name span").textContent, r.dataset.u);
@@ -698,9 +698,9 @@ function tabPub(dirty) {
 }
 function tabUsers() {
   return `<p class="dim" style="margin-top:0;white-space:normal">Użytkownicy zakładają konta sami (e-mail + kod jednorazowy). Możesz też dodać konto ręcznie. Hasła są zapisywane na serwerze wyłącznie jako skróty i nigdzie nie są wyświetlane.</p>
-    <form id="uf" autocomplete="off"><div class="arow"><input class="ain" id="nl" placeholder="Login lub e-mail" autocomplete="off" autocapitalize="off" maxlength="120"><input class="ain" id="np" type="password" placeholder="Hasło (min. 8 znaków)" autocomplete="new-password"><button class="mbtn pri" type="submit">Utwórz konto</button></div></form>
+    <form id="uf" autocomplete="off"><div class="arow"><input class="ain" id="nl" placeholder="Login (3–30 znaków)" autocomplete="off" autocapitalize="off" maxlength="30"><input class="ain" id="np" type="password" placeholder="Hasło (min. 8 znaków)" autocomplete="new-password"><button class="mbtn pri" type="submit">Utwórz konto</button></div></form>
     <div class="err" id="uerr"></div>
-    ${usersL.map(u => `<div class="trow"><span class="tname">${esc(u.login)}</span><span class="dim">${esc(fmtDate(u.created))}</span><button class="mbtn" data-act="udel" data-id="${esc(u.login)}">Usuń</button></div>`).join("") || `<div class="dim">Brak kont użytkowników.</div>`}`;
+    ${usersL.map(u => `<div class="trow"><span class="tname">${esc(u.login)}${u.email ? " · " + esc(u.email) : ""}</span><span class="dim">${esc(fmtDate(u.created))}</span><button class="mbtn" data-act="udel" data-id="${esc(u.login)}">Usuń</button></div>`).join("") || `<div class="dim">Brak kont użytkowników.</div>`}`;
 }
 function tabPend() {
   return pendL.map(f => `<div class="irow"><div class="iname" style="flex:1">${esc(f.name)}<small>${esc(f.by)} → ${esc(f.toPath)} · ${esc(fmtSize(f.size))} · ${esc(fmtDate(f.at))}</small></div><a class="mbtn" href="${esc(f.url)}" target="_blank" rel="noopener">Podgląd</a><button class="mbtn pri" data-act="papp" data-id="${esc(f.id)}">Zatwierdź</button><button class="mbtn" data-act="prej" data-id="${esc(f.id)}">Odrzuć</button></div>`).join("") || `<div class="dim">Brak plików oczekujących na zatwierdzenie.</div>`;
@@ -861,19 +861,21 @@ function showLogin() {
 }
 function showRegister() {
   dlg.innerHTML = `<div class="dbox"><h3>Załóż konto</h3><form id="rf">
+    <label>Login (3–30 znaków: litery, cyfry, . _ -)<input id="rl" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="30"></label>
     <label>Adres e-mail<input id="re" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120"></label>
     <label>Hasło (min. 8 znaków)<input id="rp" type="password" autocomplete="new-password"></label>
     <label>Powtórz hasło<input id="rp2" type="password" autocomplete="new-password"></label>
     <div class="err" id="rerr"></div>
     <div class="dbtns"><button class="mbtn" type="button" data-login>Mam już konto</button><button class="mbtn pri" type="submit" id="rgo">Wyślij kod</button></div></form></div>`;
-  dlg.classList.add("show"); $("re").focus();
+  dlg.classList.add("show"); $("rl").focus();
   $("rf").onsubmit = async e => {
-    e.preventDefault(); const em = $("re").value.trim().toLowerCase(), err = $("rerr"), b = $("rgo"); err.textContent = "";
+    e.preventDefault(); const lg = $("rl").value.trim(), em = $("re").value.trim().toLowerCase(), err = $("rerr"), b = $("rgo"); err.textContent = "";
+    if (!/^[A-Za-z0-9._-]{3,30}$/.test(lg)) { err.textContent = "Login: 3–30 znaków (litery, cyfry, . _ -)."; return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { err.textContent = "Podaj poprawny adres e-mail."; return; }
     if ($("rp").value.length < 8) { err.textContent = "Hasło musi mieć co najmniej 8 znaków."; return; }
     if ($("rp").value !== $("rp2").value) { err.textContent = "Hasła nie są takie same."; return; }
     b.disabled = true; b.textContent = "Wysyłanie…";
-    try { await api({a: "register", email: em, password: $("rp").value}); showVerify(em); }
+    try { await api({a: "register", login: lg, email: em, password: $("rp").value}); showVerify(em); }
     catch (ex) { err.textContent = ex.message; b.disabled = false; b.textContent = "Wyślij kod"; }
   };
 }
