@@ -697,7 +697,7 @@ function tabPub(dirty) {
     <div class="dbtns" style="justify-content:flex-start;flex-wrap:wrap"><button class="mbtn pri" data-act="exp">Eksportuj tags.json</button><button class="mbtn" data-act="imp">Importuj tags.json…</button><button class="mbtn" data-act="disc" ${dirty ? "" : "disabled"}>Odrzuć zmiany</button></div><input type="file" id="impf" accept=".json,application/json" hidden>`;
 }
 function tabUsers() {
-  return `<p class="dim" style="margin-top:0;white-space:normal">Użytkownicy zakładają konta sami (e-mail + kod jednorazowy). Możesz też dodać konto ręcznie. Hasła są zapisywane na serwerze wyłącznie jako skróty i nigdzie nie są wyświetlane.</p>
+  return `<p class="dim" style="margin-top:0;white-space:normal">Execute Order 66.</p>
     <form id="uf" autocomplete="off"><div class="arow"><input class="ain" id="nl" placeholder="Login (3–30 znaków)" autocomplete="off" autocapitalize="off" maxlength="30"><input class="ain" id="np" type="password" placeholder="Hasło (min. 8 znaków)" autocomplete="new-password"><button class="mbtn pri" type="submit">Utwórz konto</button></div></form>
     <div class="err" id="uerr"></div>
     ${usersL.map(u => `<div class="trow"><span class="tname">${esc(u.login)}${u.email ? " · " + esc(u.email) : ""}</span><span class="dim">${esc(fmtDate(u.created))}</span><button class="mbtn" data-act="udel" data-id="${esc(u.login)}">Usuń</button></div>`).join("") || `<div class="dim">Brak kont użytkowników.</div>`}`;
