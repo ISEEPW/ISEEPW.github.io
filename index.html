@@ -117,6 +117,7 @@ svg{flex-shrink:0}
 .mframe{flex:1;border:0;width:100%;background:#fff}
 .mload{position:absolute;left:0;right:0;top:50px;bottom:0;display:flex;align-items:center;justify-content:center;color:var(--dim);pointer-events:none}
 .pbadge{background:var(--accent);color:#000;border-radius:9px;padding:0 6px;font-size:11px;margin-left:6px}
+.pick{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:4px;margin-bottom:8px}
 body{touch-action:manipulation}
 
 body{font-size:13px}
@@ -206,7 +207,7 @@ html,body{height:100dvh}
 <div class="scrim" id="scrim"></div>
 <div class="dlg" id="dlg"></div>
 <div class="modal" id="modal"><div class="mhead"><button class="mbtn" id="mclose" title="Zamknij">✕</button><span class="mname" id="mname"></span><button class="mbtn" id="mdl">Pobierz</button><a class="mbtn hide-m" id="mopen" target="_blank" rel="noopener">Otwórz w Dysku</a></div><div class="mload" id="mload">Ładowanie podglądu…</div><iframe class="mframe" id="frame" title="Podgląd pliku" allow="fullscreen"></iframe></div>
-<div class="menu" id="menu"><div data-a="open">Otwórz</div><div data-a="newtab">Otwórz w nowej karcie</div><div data-a="dl">Pobierz</div></div>
+<div class="menu" id="menu"><div data-a="open">Otwórz</div><div data-a="newtab">Otwórz w nowej karcie</div><div data-a="apptab">Otwórz w nowej karcie aplikacji</div><div data-a="dl">Pobierz</div></div>
 <input type="file" id="upf" multiple hidden>
 
 <script>
@@ -481,9 +482,9 @@ list.onclick = e => {
 list.ondblclick = e => { if (e.target.classList.contains("chk")) return; const r = e.target.closest(".row"); if (r) act(r, "open"); };
 list.oncontextmenu = e => {
   const r = e.target.closest(".row"); if (!r) return; e.preventDefault(); select(r);
-  const m = $("menu"); m.style.display = "block"; m.style.left = Math.min(e.clientX, innerWidth - 190) + "px"; m.style.top = Math.min(e.clientY, innerHeight - 120) + "px";
+  const m = $("menu"); m.style.display = "block"; m.style.left = Math.min(e.clientX, innerWidth - 190) + "px"; m.style.top = Math.min(e.clientY, innerHeight - 150) + "px";
   m.querySelector('[data-a="dl"]').style.display = r.dataset.f === "1" ? "none" : "";
-  m.querySelector('[data-a="newtab"]').style.display = r.dataset.f === "1" ? "" : "none";
+  m.querySelector('[data-a="apptab"]').style.display = r.dataset.f === "1" ? "" : "none";
 };
 $("menu").onclick = e => { const a = e.target.dataset.a; if (a && sel) act(sel, a); };
 document.onclick = e => { if (!e.target.closest("#menu")) $("menu").style.display = "none"; };
@@ -523,7 +524,8 @@ function act(r, a) {
   $("menu").style.display = "none";
   const id = r.dataset.id;
   if (a === "dl") return dl(id);
-  if (a === "newtab") { if (r.dataset.f === "1") { tree[id].open = true; newTab(id); } return; }
+  if (a === "newtab") { const f = r.dataset.f === "1"; window.open(location.href.split("#")[0] + "#" + (f ? "d-" : "p-") + id, "_blank", "noopener"); return; }
+  if (a === "apptab") { if (r.dataset.f === "1") { tree[id].open = true; newTab(id); } return; }
   if (r.dataset.f === "1") { tree[id].open = true; return open(id); }
   preview(id, r.querySelector(".name span").textContent, r.dataset.u);
 }
@@ -695,8 +697,8 @@ function tabPub(dirty) {
     <div class="dbtns" style="justify-content:flex-start;flex-wrap:wrap"><button class="mbtn pri" data-act="exp">Eksportuj tags.json</button><button class="mbtn" data-act="imp">Importuj tags.json…</button><button class="mbtn" data-act="disc" ${dirty ? "" : "disabled"}>Odrzuć zmiany</button></div><input type="file" id="impf" accept=".json,application/json" hidden>`;
 }
 function tabUsers() {
-  return `<p class="dim" style="margin-top:0;white-space:normal">Konta zakłada administrator. Hasła są zapisywane na serwerze wyłącznie jako skróty i nigdzie nie są wyświetlane.</p>
-    <form id="uf" autocomplete="off"><div class="arow"><input class="ain" id="nl" placeholder="Login (3–30 znaków)" autocomplete="off" autocapitalize="off" maxlength="30"><input class="ain" id="np" type="password" placeholder="Hasło (min. 8 znaków)" autocomplete="new-password"><button class="mbtn pri" type="submit">Utwórz konto</button></div></form>
+  return `<p class="dim" style="margin-top:0;white-space:normal">Użytkownicy zakładają konta sami (e-mail + kod jednorazowy). Możesz też dodać konto ręcznie. Hasła są zapisywane na serwerze wyłącznie jako skróty i nigdzie nie są wyświetlane.</p>
+    <form id="uf" autocomplete="off"><div class="arow"><input class="ain" id="nl" placeholder="Login lub e-mail" autocomplete="off" autocapitalize="off" maxlength="120"><input class="ain" id="np" type="password" placeholder="Hasło (min. 8 znaków)" autocomplete="new-password"><button class="mbtn pri" type="submit">Utwórz konto</button></div></form>
     <div class="err" id="uerr"></div>
     ${usersL.map(u => `<div class="trow"><span class="tname">${esc(u.login)}</span><span class="dim">${esc(fmtDate(u.created))}</span><button class="mbtn" data-act="udel" data-id="${esc(u.login)}">Usuń</button></div>`).join("") || `<div class="dim">Brak kont użytkowników.</div>`}`;
 }
@@ -835,23 +837,63 @@ function updateLock() {
   $("lockbtn").title = sess ? (admin ? "Panel administratora" : "Moje konto") : "Logowanie";
   $("upbtn").style.display = sess ? "" : "none";
 }
+function finishLogin(r) {
+  sess = {token: r.token, role: r.role, login: r.login};
+  admin = r.role === "admin"; saveSess();
+  applyTags(); updateLock(); refreshAll();
+  return admin ? showAdmin() : showUser();
+}
 function showLogin() {
   dlg.innerHTML = `<div class="dbox"><h3>Logowanie</h3><form id="lf">
-    <label>Login<input id="lu" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+    <label>Login lub e-mail<input id="lu" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
     <label>Hasło<input id="lp" type="password" autocomplete="current-password"></label>
     <div class="err" id="lerr"></div>
-    <div class="dbtns"><button class="mbtn" type="button" data-close>Anuluj</button><button class="mbtn pri" type="submit" id="lgo">Zaloguj</button></div></form></div>`;
+    <div class="dbtns"><button class="mbtn" type="button" data-reg>Załóż konto</button><button class="mbtn" type="button" data-close>Anuluj</button><button class="mbtn pri" type="submit" id="lgo">Zaloguj</button></div></form></div>`;
   dlg.classList.add("show"); $("lu").focus();
   $("lf").onsubmit = async e => {
     e.preventDefault(); const b = $("lgo"), err = $("lerr"); err.textContent = ""; b.disabled = true; b.textContent = "Sprawdzanie…";
     try {
-      const r = await api({a: "login", login: $("lu").value.trim(), password: $("lp").value});
-      sess = {token: r.token, role: r.role, login: r.login};
-      admin = r.role === "admin"; saveSess();
-      applyTags(); updateLock(); refreshAll();
-      return admin ? showAdmin() : showUser();
+      const lg = $("lu").value.trim();
+      return finishLogin(await api({a: "login", login: lg.includes("@") ? lg.toLowerCase() : lg, password: $("lp").value}));
     } catch (ex) { err.textContent = ex.message; }
     b.disabled = false; b.textContent = "Zaloguj"; $("lp").value = ""; $("lp").focus();
+  };
+}
+function showRegister() {
+  dlg.innerHTML = `<div class="dbox"><h3>Załóż konto</h3><form id="rf">
+    <label>Adres e-mail<input id="re" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120"></label>
+    <label>Hasło (min. 8 znaków)<input id="rp" type="password" autocomplete="new-password"></label>
+    <label>Powtórz hasło<input id="rp2" type="password" autocomplete="new-password"></label>
+    <div class="err" id="rerr"></div>
+    <div class="dbtns"><button class="mbtn" type="button" data-login>Mam już konto</button><button class="mbtn pri" type="submit" id="rgo">Wyślij kod</button></div></form></div>`;
+  dlg.classList.add("show"); $("re").focus();
+  $("rf").onsubmit = async e => {
+    e.preventDefault(); const em = $("re").value.trim().toLowerCase(), err = $("rerr"), b = $("rgo"); err.textContent = "";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { err.textContent = "Podaj poprawny adres e-mail."; return; }
+    if ($("rp").value.length < 8) { err.textContent = "Hasło musi mieć co najmniej 8 znaków."; return; }
+    if ($("rp").value !== $("rp2").value) { err.textContent = "Hasła nie są takie same."; return; }
+    b.disabled = true; b.textContent = "Wysyłanie…";
+    try { await api({a: "register", email: em, password: $("rp").value}); showVerify(em); }
+    catch (ex) { err.textContent = ex.message; b.disabled = false; b.textContent = "Wyślij kod"; }
+  };
+}
+function showVerify(em) {
+  dlg.innerHTML = `<div class="dbox"><h3>Potwierdź adres e-mail</h3>
+    <p class="dim" style="margin-top:0;white-space:normal">Wysłaliśmy jednorazowy kod na adres <b style="color:var(--text)">${esc(em)}</b> (nadawca: is.ee.pw.dysk@gmail.com). Sprawdź też folder Spam. Kod jest ważny 10 minut.</p>
+    <form id="vf"><label>Kod z wiadomości<input id="vc" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+    <div class="err" id="verr"></div>
+    <div class="dbtns"><button class="mbtn" type="button" id="vre">Wyślij kod ponownie</button><button class="mbtn pri" type="submit" id="vgo">Potwierdź</button></div></form></div>`;
+  dlg.classList.add("show"); $("vc").focus();
+  $("vf").onsubmit = async e => {
+    e.preventDefault(); const b = $("vgo"), err = $("verr"); err.style.color = ""; err.textContent = ""; b.disabled = true;
+    try { return finishLogin(await api({a: "verify", email: em, code: $("vc").value.trim()})); }
+    catch (ex) { err.textContent = ex.message; b.disabled = false; $("vc").select(); }
+  };
+  $("vre").onclick = async () => {
+    const b = $("vre"), err = $("verr"); err.textContent = ""; b.disabled = true;
+    try { await api({a: "resendCode", email: em}); err.style.color = "var(--accent)"; err.textContent = "Wysłano nowy kod."; }
+    catch (ex) { err.style.color = ""; err.textContent = ex.message; }
+    setTimeout(() => { const x = $("vre"); if (x) x.disabled = false; }, 30000);
   };
 }
 function paintUser() {
@@ -896,11 +938,22 @@ async function decide(a, id) {
   } catch (e) { alert(e.message); }
 }
 
-dlg.onclick = e => {
+dlg.onclick = async e => {
   if (e.target === dlg || e.target.closest("[data-close]")) return closeDlg();
+  if (e.target.closest("[data-reg]")) return showRegister();
+  if (e.target.closest("[data-login]")) return showLogin();
   if (!sess) return;
   const b = e.target.closest("[data-act]");
   if (b && b.dataset.act === "out") return logout();
+  if (e.target.id === "upChoose") return $("upf").click();
+  if (e.target.id === "upGo") { const f = upFiles, t = upTarget; closeDlg(); return uploadFiles(f, t); }
+  const un = e.target.closest("[data-uid]");
+  if (un) {
+    const id = un.dataset.uid;
+    if (e.target.dataset.uchev) { if (upOpen.has(id)) upOpen.delete(id); else { upOpen.add(id); try { await fetchFolder(id); } catch (_) {} } }
+    else upTarget = id;
+    return paintUpTree();
+  }
   if (!admin) return;
   const tb = e.target.closest("[data-tab]"); if (tb) return showAdmin(tb.dataset.tab);
   if (!b) return;
@@ -924,11 +977,42 @@ const toB64 = f => new Promise((res, rej) => {
   r.onerror = () => rej(new Error("błąd odczytu pliku"));
   r.readAsDataURL(f);
 });
-$("upbtn").onclick = () => $("upf").click();
-$("upf").onchange = async e => {
-  const files = [...e.target.files]; e.target.value = "";
+
+let upTarget = ROOT_ID, upFiles = []; const upOpen = new Set();
+function paintUpTree() {
+  const box = $("upTree"); if (!box) return;
+  const out = [];
+  const walk = (id, d) => {
+    const t = tree[id], kids = (cache[id] || []).filter(f => f.folder).sort((a, b) => a.name.localeCompare(b.name, "pl", {numeric: true}));
+    const has = !cache[id] || kids.length;
+    out.push(`<div class="node${id === upTarget ? " on" : ""}" data-uid="${id}" style="padding-left:${d*16+4}px"><span class="chev ${upOpen.has(id) ? "open" : ""}" data-uchev="1">${has ? "▶" : ""}</span>${ico({folder: true})}<span class="t">${esc(t.name)}</span></div>`);
+    if (upOpen.has(id)) kids.forEach(k => walk(k.id, d + 1));
+  };
+  walk(ROOT_ID, 0);
+  box.innerHTML = out.join("");
+  $("upSel").textContent = "Folder docelowy: " + path(upTarget).map(i => tree[i].name).join(" › ");
+}
+function showUpload() {
+  upTarget = cur; upFiles = []; upOpen.clear(); path(cur).forEach(i => upOpen.add(i));
+  dlg.innerHTML = `<div class="dbox wide"><h3>Wyślij plik</h3>
+    <div class="dh" style="margin-top:0">1. Wybierz folder docelowy (rozwiń drzewko strzałką)</div>
+    <div class="pick" id="upTree"></div><div class="dim" id="upSel" style="white-space:normal;margin-bottom:12px"></div>
+    <div class="dh">2. Wybierz pliki z urządzenia (maks. ${MAX_UPLOAD_MB} MB każdy)</div>
+    <div class="arow"><button class="mbtn" id="upChoose" type="button">Wybierz pliki…</button><span class="dim" id="upNames" style="white-space:normal;align-self:center">Nie wybrano plików</span></div>
+    <div class="dbtns"><button class="mbtn" data-close>Anuluj</button><button class="mbtn pri" id="upGo" disabled>Wyślij</button></div></div>`;
+  dlg.classList.add("show"); paintUpTree();
+  Promise.all([...upOpen].map(i => fetchFolder(i).catch(() => null))).then(paintUpTree);
+}
+$("upbtn").onclick = showUpload;
+$("upf").onchange = e => {
+  upFiles = [...e.target.files]; e.target.value = "";
+  const n = $("upNames"); if (!n) return;
+  n.textContent = upFiles.length ? upFiles.map(f => f.name).join(", ") : "Nie wybrano plików";
+  $("upGo").disabled = !upFiles.length;
+};
+async function uploadFiles(files, folder) {
   if (!files.length || !sess) return;
-  const folder = cur; let ok = 0, pend = 0; const errs = [];
+  let ok = 0, pend = 0; const errs = [];
   for (let i = 0; i < files.length; i++) {
     const f = files[i];
     $("status").textContent = `Wysyłanie ${i + 1} / ${files.length}: ${f.name}…`;
@@ -945,13 +1029,40 @@ $("upf").onchange = async e => {
   if (pend) msg.push("Wysłano do zatwierdzenia: " + pend + ".");
   if (errs.length) msg.push("Błędy:\n" + errs.join("\n"));
   if (msg.length) alert(msg.join("\n"));
-};
+}
 $("lockbtn").onclick = () => !sess ? showLogin() : admin ? showAdmin() : showUser();
+
+async function ensureTree(id) {
+  const st = []; let c = id;
+  while (c && !tree[c]) {
+    const r = await fetch("https://www.googleapis.com/drive/v3/files/" + c + "?fields=" + encodeURIComponent("id,name,parents") + "&key=" + API_KEY);
+    if (!r.ok || st.length > 30) throw new Error("x");
+    const j = await r.json(); st.push(j); c = (j.parents || [])[0];
+  }
+  if (!c) throw new Error("x");
+  let p = c; while (st.length) { const j = st.pop(); tree[j.id] = {name: j.name, parent: p, open: true}; p = j.id; }
+}
+async function bootHash() {
+  const m = location.hash.match(/^#(d|p)-([\w-]+)$/);
+  if (!m) return open(ROOT_ID, false);
+  try {
+    let fid = m[2], file = null;
+    if (m[1] === "p") {
+      const r = await fetch("https://www.googleapis.com/drive/v3/files/" + fid + "?fields=" + encodeURIComponent("id,name,parents,webViewLink") + "&key=" + API_KEY);
+      if (!r.ok) throw new Error("x");
+      file = await r.json(); fid = (file.parents || [])[0];
+    }
+    await ensureTree(fid);
+    for (const a of path(fid)) { tree[a].open = true; await fetchFolder(a); }
+    await open(fid, false);
+    if (file) preview(file.id, file.name, file.webViewLink);
+  } catch (_) { open(ROOT_ID, false); }
+}
 
 updateLock();
 setDetails(detailsOn);
 renderTabs();
-loadTags().then(() => open(ROOT_ID, false));
+loadTags().then(bootHash);
 </script>
 </body>
 </html>
